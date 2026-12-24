@@ -50,8 +50,12 @@ function Dropdown({ group }) {
   const location = useLocation()
   const isGroupActive = group.items.some(item => location.pathname.startsWith(item.to))
 
-  // Close on navigation
-  useEffect(() => { setOpen(false) }, [location.pathname])
+  // Close on navigation (adjusted during render, so no stale open frame)
+  const [prevPathname, setPrevPathname] = useState(location.pathname)
+  if (prevPathname !== location.pathname) {
+    setPrevPathname(location.pathname)
+    setOpen(false)
+  }
 
   // When menu opens via keyboard, move focus to the first menuitem
   useEffect(() => {
@@ -209,10 +213,12 @@ export default function Header() {
   const geneSet = useGeneSet()
   const geneCount = geneSet?.genes?.length ?? 0
 
-  // Close menu on navigation
-  useEffect(() => {
+  // Close menu on navigation (adjusted during render, so no stale open frame)
+  const [prevPathname, setPrevPathname] = useState(location.pathname)
+  if (prevPathname !== location.pathname) {
+    setPrevPathname(location.pathname)
     setMenuOpen(false)
-  }, [location.pathname])
+  }
 
   function handlePubmed(e) {
     e.preventDefault()

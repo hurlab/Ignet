@@ -5,15 +5,12 @@ const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
+  // Only start in the loading state when there is a stored token to verify
+  const [loading, setLoading] = useState(() => !!getToken())
 
   // On mount, verify existing token by fetching profile
   useEffect(() => {
-    const token = getToken()
-    if (!token) {
-      setLoading(false)
-      return
-    }
+    if (!getToken()) return
     api.profile()
       .then((data) => setUser(data))
       .catch(() => removeToken())
@@ -46,6 +43,9 @@ export function AuthProvider({ children }) {
   )
 }
 
+// Kept beside its provider: splitting it out only benefits dev-time Fast Refresh
+// and would mean a new file plus import changes in every consumer.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   return useContext(AuthContext)
 }

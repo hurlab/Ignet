@@ -15,7 +15,7 @@ function StatCard({ label, value, sub }) {
   )
 }
 
-function GeneTagCloud({ genes, color, label }) {
+function GeneTagCloud({ genes, color }) {
   if (!genes.length) return <p className="text-sm text-gray-400 italic">None</p>
   return (
     <div className="flex flex-wrap gap-1.5">

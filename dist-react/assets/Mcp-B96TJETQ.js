@@ -1,4 +1,4 @@
-import"./cytoscape-CtRjeHPh.js";import{t as e}from"./jsx-runtime-BAC7B8qQ.js";import{h as t}from"./index-CDf-Dmg_.js";import{t as n}from"./CopyButton-BPfIynYs.js";var r=e(),i=`{
+import"./cytoscape-CtRjeHPh.js";import{t as e}from"./jsx-runtime-BAC7B8qQ.js";import{h as t}from"./index-D3n14-Eg.js";import{t as n}from"./CopyButton-BPfIynYs.js";var r=e(),i=`{
   "mcpServers": {
     "ignet": {
       "url": "https://ignet.org/api/v1/mcp"

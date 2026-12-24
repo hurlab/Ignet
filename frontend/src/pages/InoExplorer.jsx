@@ -22,7 +22,9 @@ export default function InoExplorer() {
   const [termsLoading, setTermsLoading] = useState(true)
   const [termsError, setTermsError] = useState(null)
 
-  const [selectedTerm, setSelectedTerm] = useState(null)
+  // ?term= URL parameter as it was on mount; preselects that term
+  const [initialTerm] = useState(() => searchParams.get('term') || null)
+  const [selectedTerm, setSelectedTerm] = useState(initialTerm)
   // Ontology class id for the selection. Drives class-level retrieval;
   // null falls back to the legacy exact-phrase lookup.
   const [selectedInoId, setSelectedInoId] = useState(null)
@@ -31,15 +33,13 @@ export default function InoExplorer() {
     ? terms.find((t) => t.ino_id === selectedInoId) || null
     : null
   const [termData, setTermData] = useState(null)
-  const [termLoading, setTermLoading] = useState(false)
+  const [termLoading, setTermLoading] = useState(initialTerm !== null)
   const [termError, setTermError] = useState(null)
   const [page, setPage] = useState(1)
 
   // Load top INO terms on mount
   useEffect(() => {
     let cancelled = false
-    setTermsLoading(true)
-    setTermsError(null)
     api.inoTerms(50)
       .then((res) => {
         if (!cancelled) setTerms(res.data ?? [])
@@ -53,10 +53,8 @@ export default function InoExplorer() {
     return () => { cancelled = true }
   }, [])
 
-  // Load gene pairs when a term is selected or page changes
-  const loadTermGenes = useCallback((term, pg, inoId = null) => {
-    setTermLoading(true)
-    setTermError(null)
+  // Fetch gene pairs; state is only set once the request settles
+  const fetchTermGenes = useCallback((term, pg, inoId = null) => {
     api.inoTermGenes(term, pg, inoId)
       .then((res) => {
         setTermData(res)
@@ -69,14 +67,17 @@ export default function InoExplorer() {
       })
   }, [])
 
-  // Auto-select term from ?term= URL parameter on mount
+  // Load gene pairs when a term is selected or page changes
+  const loadTermGenes = useCallback((term, pg, inoId = null) => {
+    setTermLoading(true)
+    setTermError(null)
+    fetchTermGenes(term, pg, inoId)
+  }, [fetchTermGenes])
+
+  // Load pairs for the preselected term on mount (loading state already set)
   useEffect(() => {
-    const termParam = searchParams.get('term')
-    if (termParam && !selectedTerm) {
-      setSelectedTerm(termParam)
-      loadTermGenes(termParam, 1)
-    }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+    if (initialTerm) fetchTermGenes(initialTerm, 1)
+  }, [initialTerm, fetchTermGenes])
 
   function selectTerm(term, inoId = null) {
     setSelectedTerm(term)

@@ -100,6 +100,9 @@ export function GeneSetProvider({ children }) {
   )
 }
 
+// Kept beside its provider: splitting it out only benefits dev-time Fast Refresh
+// and would mean a new file plus import changes in every consumer.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useGeneSet() {
   return useContext(GeneSetContext)
 }

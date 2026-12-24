@@ -840,7 +840,6 @@ export default function Dignet() {
   const elements = useMemo(() => [...geneElements, ...entityElements], [geneElements, entityElements])
   const geneNodeCount = geneElements.filter(e => !e.data.source).length
   const entityNodeCount = entityElements.filter(e => !e.data.source).length
-  const nodeCount = geneNodeCount + entityNodeCount
   const edgeCount = elements.filter(e => e.data.source).length
 
   return (

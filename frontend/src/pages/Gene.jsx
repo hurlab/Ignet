@@ -13,7 +13,7 @@ import { getCollisionWarning, collisionTooltip } from '../speciesUtils.js'
 import { renderMarkdown } from '../markdownUtils.jsx'
 import { extractSummaryText } from '../summaryText.js'
 
-function buildMiniNetwork(gene, neighbors, reportData) {
+function buildMiniNetwork(gene, neighbors) {
   if (!gene || !neighbors?.length) return []
 
   // Take top 20 neighbors for the mini network
@@ -467,8 +467,8 @@ export default function Gene() {
   }
 
   const miniNetworkElements = useMemo(
-    () => buildMiniNetwork(gene, neighbors, reportData),
-    [gene, neighbors, reportData]
+    () => buildMiniNetwork(gene, neighbors),
+    [gene, neighbors]
   )
 
   return (

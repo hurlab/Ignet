@@ -17,6 +17,11 @@ DirectorySlash Off
   RewriteCond %{REQUEST_URI} ^/ignet_legacy
   RewriteRule ^ - [L]
 
+  # User manual: the SPA fetches /ignet/USER_MANUAL.md, and the file lives in docs/.
+  # Without this the request fell through to the SPA fallback below and the
+  # Manual page received index.html instead of the manual.
+  RewriteRule ^USER_MANUAL\.md$ docs/USER_MANUAL.md [L]
+
   # Skip API proxy (handled by Apache VirtualHost ProxyPass)
   RewriteRule ^api/ - [L]
 
@@ -48,3 +53,17 @@ DirectorySlash Off
 <FilesMatch "\.(env|lock|yml|yaml)$">
   Require all denied
 </FilesMatch>
+
+# Not for the web: backups, editor leftovers, databases, logs, scripts and notes.
+# A notes file, *.bak copies and a SQLite file left in this folder were
+# downloadable until 2026-12; this keeps the next leftover from being served.
+<FilesMatch "(?i)(\.(bak|swp|swo|orig|old|sql|db|sqlite3?|log|py|pyc|sh|md|docx?)$|\.bak|_backup|~$|^nohup\.out$)">
+  Require all denied
+</FilesMatch>
+# ...except the user manual, which the app loads (see the rewrite above).
+<Files "USER_MANUAL.md">
+  Require all granted
+</Files>
+
+# Dot-files and dot-directories anywhere below this folder (.git/, .gitignore, ...)
+RedirectMatch 404 "/\.(?!well-known/)[^/]"

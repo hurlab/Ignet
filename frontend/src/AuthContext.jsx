@@ -10,10 +10,13 @@ export function AuthProvider({ children }) {
 
   // On mount, verify existing token by fetching profile
   useEffect(() => {
-    if (!getToken()) return
+    const token = getToken()
+    if (!token) return
+    // A sign-in may replace the token while this check is in flight; the result
+    // then says nothing about the current one. Only a 401 means the token is bad.
     api.profile()
-      .then((data) => setUser(data))
-      .catch(() => removeToken())
+      .then((data) => { if (getToken() === token) setUser(data) })
+      .catch((err) => { if (getToken() === token && err.status === 401) removeToken() })
       .finally(() => setLoading(false))
   }, [])
 

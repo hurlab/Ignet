@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 
 // Every API call is mocked, so these run against any served frontend (a bare
 // dev server is enough) and never reach a backend.
+// The real API uses the underscore form for class ids (INO_0000001).
 const TERMS = [
   { term: 'alpha', ino_id: 'INO:0000001', count: 40 },
   { term: 'beta', ino_id: 'INO:0000002', count: 20 },
@@ -87,6 +88,54 @@ test('the previous term\'s results are gone while the next one loads and after i
   failBeta()
   await expect(page.getByText('Error: boom')).toBeVisible()
   await expectNoResults()
+})
+
+test('a late failure for an earlier term leaves the newer selection loading', async ({ page }) => {
+  // Set window.alphaHandled once the app has finished handling the failed response.
+  await page.addInitScript(() => {
+    const json = Response.prototype.json
+    Response.prototype.json = function () {
+      return json.call(this).finally(() => {
+        if (!this.url.includes('/ino/terms/alpha/genes')) return
+        // A timer fires only after the app's promise handlers have all run.
+        setTimeout(() => { window.alphaHandled = true })
+      })
+    }
+  })
+
+  let failAlpha
+  let releaseBeta
+  const alphaHeld = new Promise((resolve) => { failAlpha = resolve })
+  const betaHeld = new Promise((resolve) => { releaseBeta = resolve })
+  await mockApi(page, async (route, term) => {
+    if (term === 'alpha') {
+      await alphaHeld
+      return route.fulfill({ status: 500, json: { message: 'boom' } })
+    }
+    await betaHeld
+    await route.fulfill({ json: pairsFor(term) })
+  })
+
+  const loading = page.getByText('Loading gene pairs...')
+  const error = page.getByText('Error: boom')
+
+  await page.goto('ino')
+  await page.getByRole('button', { name: /^alpha/ }).click()
+  await page.getByRole('button', { name: /^beta/ }).click()
+  await expect(loading).toBeVisible()
+
+  failAlpha()
+  await expect.poll(() => page.evaluate(() => window.alphaHandled === true)).toBe(true)
+  // Two frames so React has rendered whatever the failure changed.
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+
+  await expect(loading).toBeVisible()
+  await expect(error).toHaveCount(0)
+
+  releaseBeta()
+  await expect(cell(page, 'BETAGENE')).toBeVisible()
+  await expect(loading).toHaveCount(0)
+  await expect(error).toHaveCount(0)
 })
 
 test('Explore links and the explorer carry the ontology class id', async ({ page }) => {

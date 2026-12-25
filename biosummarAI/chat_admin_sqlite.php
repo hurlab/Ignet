@@ -1,14 +1,17 @@
 <?php
 // chat_admin_sqlite.php - Admin dashboard for SQLite-based chat limiting
-// IMPORTANT: Change the password below!
 
 ini_set('display_errors', 0);
 error_reporting(0);
 
 // Admin password: set ADMIN_PASSWORD environment variable.
-// Legacy fallback uses a bcrypt hash for constant-time comparison.
+// If it is unset or empty, admin login is disabled.
 
 session_start();
+// Admin login disabled: drop any earlier session
+if ((string) getenv('ADMIN_PASSWORD') === '') {
+    unset($_SESSION['chat_admin_logged_in']);
+}
 
 // Check login
 if (!isset($_SESSION['chat_admin_logged_in'])) {
@@ -19,13 +22,11 @@ if (!isset($_SESSION['chat_admin_logged_in'])) {
         if ($env_pw !== false && $env_pw !== '') {
             $authenticated = hash_equals($env_pw, $submitted_pw);
         } else {
-            // Legacy: verify against bcrypt hash of old password
-            $legacy_hash = '$2y$10$3DRBx4I5xe2BgH22FP3Lje4BMsQewsMgoE0Fx6JdwawIFFCDL/K6y';
-            $authenticated = password_verify($submitted_pw, $legacy_hash);
+            $error = "Admin login is not configured.";
         }
         if ($authenticated) {
             $_SESSION['chat_admin_logged_in'] = true;
-        } else {
+        } elseif (!isset($error)) {
             $error = "Invalid password";
         }
     }

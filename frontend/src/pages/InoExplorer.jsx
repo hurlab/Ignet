@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../api.js'
 
@@ -24,10 +24,12 @@ export default function InoExplorer() {
 
   // ?term= URL parameter as it was on mount; preselects that term
   const [initialTerm] = useState(() => searchParams.get('term') || null)
+  // ?ino_id= goes with it; links without one keep the phrase lookup
+  const [initialInoId] = useState(() => searchParams.get('ino_id') || null)
   const [selectedTerm, setSelectedTerm] = useState(initialTerm)
   // Ontology class id for the selection. Drives class-level retrieval;
   // null falls back to the legacy exact-phrase lookup.
-  const [selectedInoId, setSelectedInoId] = useState(null)
+  const [selectedInoId, setSelectedInoId] = useState(initialInoId)
   // The full class row for the current selection, for ontology provenance.
   const selectedClass = selectedInoId
     ? terms.find((t) => t.ino_id === selectedInoId) || null
@@ -53,17 +55,21 @@ export default function InoExplorer() {
     return () => { cancelled = true }
   }, [])
 
+  // Id of the newest gene-pair request; responses to older ones are ignored
+  const latestRequest = useRef(0)
+
   // Fetch gene pairs; state is only set once the request settles
   const fetchTermGenes = useCallback((term, pg, inoId = null) => {
+    const requestId = ++latestRequest.current
     api.inoTermGenes(term, pg, inoId)
       .then((res) => {
-        setTermData(res)
+        if (requestId === latestRequest.current) setTermData(res)
       })
       .catch((err) => {
-        setTermError(err.message)
+        if (requestId === latestRequest.current) setTermError(err.message)
       })
       .finally(() => {
-        setTermLoading(false)
+        if (requestId === latestRequest.current) setTermLoading(false)
       })
   }, [])
 
@@ -71,13 +77,14 @@ export default function InoExplorer() {
   const loadTermGenes = useCallback((term, pg, inoId = null) => {
     setTermLoading(true)
     setTermError(null)
+    setTermData(null)
     fetchTermGenes(term, pg, inoId)
   }, [fetchTermGenes])
 
   // Load pairs for the preselected term on mount (loading state already set)
   useEffect(() => {
-    if (initialTerm) fetchTermGenes(initialTerm, 1)
-  }, [initialTerm, fetchTermGenes])
+    if (initialTerm) fetchTermGenes(initialTerm, 1, initialInoId)
+  }, [initialTerm, initialInoId, fetchTermGenes])
 
   function selectTerm(term, inoId = null) {
     setSelectedTerm(term)

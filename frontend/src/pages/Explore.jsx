@@ -80,7 +80,7 @@ export default function Explore() {
                 return (
                   <Link
                     key={t.term}
-                    to={`/ino?term=${encodeURIComponent(t.term)}`}
+                    to={`/ino?term=${encodeURIComponent(t.term)}${t.ino_id ? `&ino_id=${encodeURIComponent(t.ino_id)}` : ''}`}
                     style={{ fontSize: `${relSize}rem` }}
                     className="inline-flex items-baseline gap-1 px-2 py-1 rounded-full bg-purple-50 text-purple-800 hover:bg-purple-100 transition-colors"
                   >
@@ -121,7 +121,7 @@ export default function Explore() {
                       </td>
                       <td className="px-3 py-1.5">
                         <Link
-                          to={`/ino?term=${encodeURIComponent(t.term)}`}
+                          to={`/ino?term=${encodeURIComponent(t.term)}${t.ino_id ? `&ino_id=${encodeURIComponent(t.ino_id)}` : ''}`}
                           className="text-purple-600 hover:underline text-xs"
                         >
                           View

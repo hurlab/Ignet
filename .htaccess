@@ -67,3 +67,8 @@ DirectorySlash Off
 
 # Dot-files and dot-directories anywhere below this folder (.git/, .gitignore, ...)
 RedirectMatch 404 "/\.(?!well-known/)[^/]"
+
+# Folders that are not for the web: source, tooling, server-side libraries,
+# batch scripts and job files. PHP and the API still read them from disk; only
+# requests by URL get 404. /ignet_legacy can be an Alias of this same folder.
+RedirectMatch 404 "(?i)^/ignet(?:_legacy)?/(api|genepair/bert_files|biosummarAI/(venv312|parsedown-master)|scripts|deploy|frontend|PPTX|pubmed26ndata|dignet/(condl|condl_oae|SELinuxPolicies|tmp|userfiles)|inc/(adodb5|recaptcha-php-1\.9))(/|$)"

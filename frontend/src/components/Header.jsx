@@ -93,6 +93,7 @@ function Dropdown({ group }) {
 
   function handleEnter() {
     clearTimeout(closeTimer.current)
+    openedByKeyboard.current = false
     setOpen(true)
   }
 
@@ -103,14 +104,15 @@ function Dropdown({ group }) {
   function handleTriggerKeyDown(e) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
-      openedByKeyboard.current = true
+      // Flag only an opening press; a stale flag would steal focus on the next hover
+      openedByKeyboard.current = !open
       setOpen(prev => !prev)
     } else if (e.key === 'Escape') {
       setOpen(false)
       triggerRef.current?.focus()
     } else if (e.key === 'ArrowDown') {
       e.preventDefault()
-      openedByKeyboard.current = true
+      openedByKeyboard.current = !open
       setOpen(true)
     }
   }
